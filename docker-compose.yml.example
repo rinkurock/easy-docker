@@ -1,4 +1,4 @@
-version: '2'
+# version: '2'
 
 services:
 
@@ -8,7 +8,7 @@ services:
     image: tianon/true
     container_name: applications
     volumes:
-      - /Users/n3m0/.ssh:/root/.ssh
+      - ${PWD}/.ssh:/root/.ssh
       - ${APPLICATION}:/var/www
 
 ### nginx Setup for virtual host ############################################
@@ -116,6 +116,8 @@ services:
     links:
       - mysql
 #      - postgres:db
+    extra_hosts:
+      - host.docker.internal:host-gateway
     networks:
       - backend
 
@@ -145,7 +147,8 @@ services:
     volumes:
       - ./backup/redis/data:/data
     networks:
-      - backend
+      backend:
+        ipv4_address: 172.20.0.100
 
 ### Mongo Setup ############################################
 
@@ -200,7 +203,7 @@ services:
 #     container_name: elasticsearch
 #     image: docker.elastic.co/elasticsearch/elasticsearch:8.4.0
 #     restart: always
-#     environment:      
+#     environment:
 #       # ES_JAVA_OPTS: -Xms512m -Xmx512m
 #       # discovery.type: single-node
 #       #- cluster.routing.allocation.disk.threshold_enabled=false
@@ -249,5 +252,10 @@ services:
 networks:
   frontend:
     driver: "bridge"
+    name: "frontend"
   backend:
     driver: "bridge"
+    name: "backend"
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
